@@ -1,0 +1,93 @@
+.hero {
+  isolation: isolate;
+}
+
+.hero-text,
+.hero-image {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-ambience,
+.hero-network {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-ambience {
+  background:
+    radial-gradient(ellipse at 76% 48%, rgb(14 116 144 / 12%), transparent 53%),
+    radial-gradient(circle at 1px 1px, rgb(56 189 248 / 12%) 1px, transparent 1.5px) 0 0 / 38px 38px;
+  mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / 25%) 35%, #000 75%);
+}
+
+.hero-network {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(transparent, #000 17%, #000 82%, transparent);
+}
+
+.hero-portrait {
+  position: relative;
+}
+
+.hero-technologies {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-technology {
+  position: absolute;
+  left: var(--icon-x);
+  top: var(--icon-y);
+  display: grid;
+  place-items: center;
+  width: clamp(32px, 3.3vw, 52px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: var(--icon-angle);
+  border: 1px solid rgb(56 189 248 / 28%);
+  border-radius: 24%;
+  background: rgb(30 41 59 / 92%);
+  color: #7dd3fc;
+  font-size: clamp(16px, 1.8vw, 26px);
+  box-shadow: 0 5px 18px rgb(2 6 23 / 30%), inset 0 0 14px rgb(56 189 248 / 8%);
+}
+
+.hero-technology--python { --icon-x: 6%; --icon-y: 7%; --icon-angle: -9deg; --icon-delay: -1s; }
+.hero-technology--react { --icon-x: 94%; --icon-y: 9%; --icon-angle: 8deg; --icon-delay: -3s; }
+.hero-technology--docker { --icon-x: 2%; --icon-y: 93%; --icon-angle: -6deg; --icon-delay: -4s; }
+.hero-technology--django { --icon-x: 98%; --icon-y: 91%; --icon-angle: 10deg; --icon-delay: -2s; }
+.hero-technology--javascript { --icon-x: -13%; --icon-y: 48%; --icon-angle: -10deg; --icon-delay: -5s; }
+.hero-technology--git { --icon-x: 113%; --icon-y: 53%; --icon-angle: 10deg; --icon-delay: -6s; }
+
+@keyframes hero-icon-float {
+  0%, 100% { transform: translateY(-3px) rotate(-3deg); }
+  50% { transform: translateY(6px) rotate(4deg); }
+}
+
+@media (min-width: 601px) and (prefers-reduced-motion: no-preference) {
+  .hero-technology {
+    animation: hero-icon-float 7s var(--icon-delay) ease-in-out infinite paused;
+  }
+
+  .hero[data-motion-active="true"] .hero-technology {
+    animation-play-state: running;
+  }
+}
+
+@media (max-width: 1279px) {
+  .hero-technology--javascript,
+  .hero-technology--git {
+    display: none;
+  }
+}
+
+@media (max-width: 992px) {
+  .hero-ambience {
+    mask-image: linear-gradient(#000 15%, rgb(0 0 0 / 18%) 70%, transparent);
+  }
+}
