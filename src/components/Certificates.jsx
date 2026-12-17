@@ -3,9 +3,10 @@ import {
   FaCloud,
   FaRobot,
   FaShieldAlt,
-  FaExternalLinkAlt,
+  FaEye,
 } from "react-icons/fa";
 
+import CertificatePreview from "./CertificatePreview";
 import { certificateFiles } from "../data/portfolioAssets";
 import { certificates } from "../data/portfolioKnowledge";
 
@@ -40,16 +41,14 @@ function Certificates() {
                 {cert.year}
               </span>
 
-              <a
-                href={certificateFiles[cert.id]}
-                target="_blank"
-                rel="noopener noreferrer"
+              <CertificatePreview
+                file={certificateFiles[cert.id]}
+                title={cert.title}
                 className="certificate-btn"
-                aria-label={`View ${cert.title} certificate`}
+                label={`View ${cert.title} certificate`}
               >
-                <FaExternalLinkAlt />
-                View Certificate
-              </a>
+                <FaEye aria-hidden="true" /> View Certificate
+              </CertificatePreview>
             </div>
           );
         })}

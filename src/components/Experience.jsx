@@ -7,6 +7,7 @@ import {
   FaCode,
 } from "react-icons/fa";
 
+import CertificatePreview from "./CertificatePreview";
 import { internship } from "../data/portfolioAssets";
 import { currentInternship, previousInternship } from "../data/portfolioKnowledge";
 
@@ -73,15 +74,14 @@ function Experience() {
               {previousInternship.description}
             </p>
             <div className="experience-certificate">
-              <a
+              <CertificatePreview
+                file={internship}
+                title={`${previousInternship.company} Internship Certificate`}
                 className="experience-certificate-btn"
-                href={internship}
-                target="_blank"
-                rel="noreferrer"
               >
                 <FaCertificate aria-hidden="true" />
                 View Internship Certificate
-              </a>
+              </CertificatePreview>
             </div>
           </div>
         </article>

@@ -1,0 +1,175 @@
+button.certificate-btn,
+button.experience-certificate-btn {
+  cursor: pointer;
+}
+
+button.experience-certificate-btn {
+  font-size: inherit;
+}
+
+html:has(.certificate-preview[open]) {
+  overflow: hidden;
+}
+
+.certificate-preview {
+  width: min(1080px, 92vw);
+  height: min(920px, 90dvh);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  background: #1e293b;
+  color: #f8fafc;
+  box-shadow: 0 24px 80px #02061799;
+  overscroll-behavior: contain;
+}
+
+.certificate-preview::backdrop {
+  background: rgb(2 6 23 / 78%);
+  backdrop-filter: blur(5px);
+}
+
+.certificate-preview-panel {
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto minmax(100px, 1fr) auto;
+  border: 1px solid rgb(56 189 248 / 32%);
+  border-radius: inherit;
+}
+
+.certificate-preview :is(header, footer) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+}
+
+.certificate-preview h2 {
+  flex: 1;
+  font-size: clamp(1rem, 2vw, 1.3rem);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.certificate-preview-content {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  background: #0f172a;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.certificate-preview-content :is(object, img) {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.certificate-preview-content p {
+  margin: auto;
+  padding: 20px;
+  text-align: center;
+  line-height: 1.6;
+}
+
+.certificate-preview-content a {
+  color: #38bdf8;
+  text-decoration: underline;
+}
+
+.certificate-preview footer {
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.certificate-preview button,
+.certificate-preview footer a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  background: #0f172a;
+  border: 1px solid rgb(56 189 248 / 40%);
+  border-radius: 10px;
+  color: #38bdf8;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.certificate-preview button {
+  width: 44px;
+  padding: 0;
+  font-size: 22px;
+}
+
+.certificate-preview :is(a[download], button:hover, footer a:hover) {
+  background: #38bdf8;
+  color: #0f172a;
+}
+
+.certificate-preview :focus-visible {
+  outline: 2px solid white;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .certificate-preview {
+    width: calc(100% - 24px);
+    height: calc(100dvh - 32px);
+  }
+
+  .certificate-preview :is(header, footer) {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .certificate-preview footer a {
+    flex: 1 0 auto;
+    padding: 0 8px;
+    font-size: 0.875rem;
+  }
+}
+
+.certificate-preview:has(.certificate-pages),
+.certificate-preview-panel:has(.certificate-pages) {
+  height: fit-content;
+  max-height: calc(100dvh - 32px);
+}
+
+.certificate-preview-content:has(.certificate-pages) {
+  display: block;
+  min-width: 0;
+}
+
+.certificate-pages canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.certificate-pages canvas + canvas {
+  margin-top: 10px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .certificate-preview[open] {
+    animation: certificate-enter 200ms ease-out;
+  }
+
+  .certificate-preview[open]::backdrop {
+    animation: certificate-fade 200ms ease-out;
+  }
+}
+
+@keyframes certificate-enter {
+  from { opacity: 0; transform: scale(0.97); }
+}
+
+@keyframes certificate-fade {
+  from { opacity: 0; }
+}
