@@ -62,7 +62,32 @@ export const education = [
   },
 ];
 
-export const skills = ["HTML", "CSS3", "JavaScript", "React", "Node.js", "Python", "MySQL", "Git", "Docker"];
+export const skillCategories = [
+  {
+    title: "Frontend Development",
+    skills: ["HTML5", "CSS3", "JavaScript", "React.js", "Next.js", "Tailwind CSS", "Vite"],
+  },
+  {
+    title: "Backend Development",
+    skills: ["Python", "Django", "Django REST Framework", "Flask", "Node.js", "Express.js", "REST APIs"],
+  },
+  {
+    title: "Databases",
+    skills: ["MySQL", "PostgreSQL", "SQLite", "MongoDB", "SQL"],
+  },
+  {
+    title: "Cloud & DevOps",
+    skills: ["AWS", "Oracle Cloud (OCI)", "Google Cloud", "Azure", "Docker", "Kubernetes", "Terraform", "Jenkins", "Linux"],
+  },
+  {
+    title: "AI & Machine Learning",
+    skills: ["TensorFlow", "Scikit-learn", "Pandas", "NumPy", "Keras", "Matplotlib", "Streamlit"],
+  },
+  {
+    title: "Programming & Tools",
+    skills: ["Java", "C", "C++", "Git", "GitHub", "Postman", "VS Code", "Jupyter"],
+  },
+];
 
 export const certificates = [
   {

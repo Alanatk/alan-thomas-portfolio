@@ -1,5 +1,5 @@
 import {
-  certificates, currentInternship, education, previousInternship, profile, projects, skills,
+  certificates, currentInternship, education, previousInternship, profile, projects, skillCategories,
 } from "../data/portfolioKnowledge.js";
 
 export const MAX_QUESTION = 600;
@@ -37,7 +37,9 @@ export const facts = {
     text: `${profile.name} is based in ${profile.location} and is pursuing an MCA at ${education[0].college}. His interests include ${profile.interests.join(", ")}.`,
   },
   skills: {
-    text: `Alan lists ${skills.join(", ")} as technical skills. His current internship also uses ${currentInternship.technologies.filter((tech) => !skills.includes(tech)).join(", ")}.`,
+    text: skillCategories
+      .map(({ title, skills }) => `${title}: ${skills.join(", ")}.`)
+      .join("\n"),
   },
   current: {
     title: `${currentInternship.role} at ${currentInternship.company}`,
