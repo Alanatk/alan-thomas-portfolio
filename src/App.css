@@ -83,10 +83,10 @@ body {
   color: white;
   font-size: 18px;
   font-weight: 500;
-  transition: 0.3s;
+  transition: color 0.3s ease;
 }
 
-.nav-links a:hover {
+.nav-links a:is(:hover, [aria-current="location"]) {
   color: #38bdf8;
 }
 
@@ -96,15 +96,29 @@ body {
   left: 0;
   bottom: -6px;
 
-  width: 0;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
   height: 2px;
 
   background: #38bdf8;
-  transition: 0.3s;
+  transition: transform 0.3s ease;
 }
 
-.nav-links a:hover::after {
-  width: 100%;
+.nav-links a:is(:hover, [aria-current="location"])::after {
+  transform: scaleX(1);
+}
+
+.navbar :focus-visible {
+  outline: 2px solid #38bdf8;
+  outline-offset: 5px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-links a,
+  .nav-links a::after {
+    transition: none;
+  }
 }
 /* ==========================
    Hero Section
@@ -1436,10 +1450,8 @@ font-size:15px;
   }
 }
 
-/* Mobile */
-
-@media (max-width: 992px) {
-
+/* Collapse before the full link row runs out of space. */
+@media (max-width: 1200px) {
   .navbar {
     position: fixed;
     inset: 0 0 auto;
@@ -1464,6 +1476,8 @@ font-size:15px;
   .nav-links {
     position: absolute;
     top: 75px;
+    max-height: calc(100dvh - 75px);
+    overflow-y: auto;
     left: 0;
     width: 100%;
     background: #111827;
@@ -1480,7 +1494,9 @@ font-size:15px;
   .nav-links.active {
     display: flex;
   }
+}
 
+@media (max-width: 992px) {
   .hero {
     padding: 110px 20px 60px;
     gap: 35px;
