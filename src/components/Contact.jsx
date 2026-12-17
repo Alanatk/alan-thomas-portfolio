@@ -1,5 +1,4 @@
-
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 
 import {
@@ -8,19 +7,38 @@ import {
   FaGithub,
   FaLinkedin,
   FaPaperPlane,
+  FaSpinner,
 } from "react-icons/fa";
 
 import { profile } from "../data/portfolioKnowledge";
+import Toast from "./Toast";
+
+const success = {
+  type: "success",
+  title: "Message sent successfully!",
+  description: "Thank you for reaching out.",
+};
+
+const failure = {
+  type: "error",
+  title: "Unable to send message",
+  description: "Please try again later.",
+};
 
 function Contact() {
   const form = useRef();
+  const submitting = useRef(false);
+  const [notification, setNotification] = useState(null);
+  const dismissToast = useCallback(() => setNotification(null), []);
   const [loading, setLoading] = useState(false);
 
   const sendEmail = async (e) => {
     e.preventDefault();
 
-    if (loading) return;
+    if (submitting.current) return;
 
+    submitting.current = true;
+    setNotification(null);
     setLoading(true);
 
     try {
@@ -31,12 +49,13 @@ function Contact() {
         import.meta.env.VITE_EMAILJS_PUBLIC_KEY
       );
 
-      alert("Message sent successfully!");
+      setNotification(success);
       form.current.reset();
     } catch (error) {
       console.error("EmailJS Error:", error);
-      alert("Failed to send message. Please try again.");
+      setNotification(failure);
     } finally {
+      submitting.current = false;
       setLoading(false);
     }
   };
@@ -126,13 +145,18 @@ function Contact() {
             required
           />
 
-          <button type="submit" disabled={loading}>
-            <FaPaperPlane />
+          <button type="submit" disabled={loading} aria-busy={loading}>
+            {loading ? (
+              <FaSpinner className="contact-spinner" aria-hidden="true" />
+            ) : (
+              <FaPaperPlane aria-hidden="true" />
+            )}
             {loading ? "Sending..." : "Send Message"}
           </button>
         </form>
 
       </div>
+      <Toast notification={notification} onDismiss={dismissToast} />
     </section>
   );
 }
