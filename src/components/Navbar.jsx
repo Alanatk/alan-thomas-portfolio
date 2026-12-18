@@ -65,7 +65,7 @@ function Navbar() {
       sync();
     };
 
-    // The preloader delays mounting the targets of direct fragment URLs.
+    // Restore direct fragment URLs once React has mounted the sections.
     restoreHash();
     window.addEventListener("hashchange", restoreHash);
     window.addEventListener("scroll", schedule, { passive: true });

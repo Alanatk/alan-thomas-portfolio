@@ -9,7 +9,8 @@ function ScrollToTop() {
       setShow(window.scrollY > 400);
     };
 
-    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -17,7 +18,6 @@ function ScrollToTop() {
   const scrollTop = () => {
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
     });
   };
 

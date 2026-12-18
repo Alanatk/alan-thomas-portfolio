@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { FaGithub, FaLinkedin, FaEnvelope } from "react-icons/fa";
-import { TypeAnimation } from "react-type-animation";
 import profile from "../assets/alan.png";
 import { resume } from "../data/portfolioAssets";
 import HeroAmbience, { FloatingTechnologies } from "./HeroAmbience";
 
 function useHeroMotion(heroRef) {
-  const [inView, setInView] = useState(false);
+  const [inView, setInView] = useState(() => !window.IntersectionObserver);
   const [visible, setVisible] = useState(false);
   const [reduced, setReduced] = useState(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   const [small, setSmall] = useState(() => window.matchMedia("(max-width: 600px)").matches);
@@ -46,6 +45,38 @@ function useHeroMotion(heroRef) {
   return { active: inView && visible && !reduced, reduced, small, compact };
 }
 
+const roles = [
+  "MCA Student", "Cloud Enthusiast", "DevOps Learner",
+  "Full Stack Developer", "Cyber Security Enthusiast",
+];
+
+function TypingRole({ active }) {
+  const heading = useRef(null);
+  const position = useRef({ index: 0, deleting: false });
+
+  useEffect(() => {
+    if (!active) return;
+    const node = heading.current;
+    const cursor = position.current;
+    let timer;
+    function tick() {
+      const role = roles[cursor.index];
+      const length = node.textContent.length + (cursor.deleting ? -1 : 1);
+      node.textContent = role.slice(0, length);
+      if (length === role.length) cursor.deleting = true;
+      if (length === 0) {
+        cursor.index = (cursor.index + 1) % roles.length;
+        cursor.deleting = false;
+      }
+      timer = setTimeout(tick, length === role.length ? 2000 : 50);
+    }
+    timer = setTimeout(tick, 50);
+    return () => clearTimeout(timer);
+  }, [active]);
+
+  return <h2 className="typing"><span ref={heading} /></h2>;
+}
+
 function Hero() {
   const heroRef = useRef(null);
   const motion = useHeroMotion(heroRef);
@@ -61,24 +92,7 @@ function Hero() {
 
         <h1>Alan Thomas</h1>
 
-        {motion.reduced ? <h2 className="typing">MCA Student</h2> : <TypeAnimation
-          sequence={[
-            "MCA Student",
-            2000,
-            "Cloud Enthusiast",
-            2000,
-            "DevOps Learner",
-            2000,
-            "Full Stack Developer",
-            2000,
-            "Cyber Security Enthusiast",
-            2000,
-          ]}
-          wrapper="h2"
-          speed={50}
-          repeat={Infinity}
-          className="typing"
-        />}
+        {motion.reduced ? <h2 className="typing">MCA Student</h2> : <TypingRole active={motion.active} />}
 
         <p className="description">
           Passionate about Cloud Computing, DevOps, Cyber Security,
@@ -131,7 +145,7 @@ function Hero() {
       {/* Right Side */}
       <div className="hero-image">
         <div className="hero-portrait">
-          <img src={profile} alt="Alan Thomas" />
+          <img src={profile} width="768" height="863" fetchPriority="high" alt="Alan Thomas" />
           <FloatingTechnologies />
         </div>
       </div>

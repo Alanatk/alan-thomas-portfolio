@@ -48,15 +48,14 @@ function createNetwork(count) {
   const connections = [];
 
   nodes.forEach(([x, y, z], index) => {
-    nodes.slice(index + 1)
-      .map(([a, b, c], offset) => ({
-        node: nodes[index + 1 + offset],
-        distance: (x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2,
-      }))
-      .filter(({ distance }) => distance < 16)
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, 3)
-      .forEach(({ node }) => connections.push(x, y, z, ...node));
+    const nearby = [];
+    for (let i = index + 1; i < count; i++) {
+      const [a, b, c] = nodes[i];
+      const distance = (x - a) ** 2 + (y - b) ** 2 + (z - c) ** 2;
+      if (distance < 16) nearby.push({ node: nodes[i], distance });
+    }
+    nearby.sort((a, b) => a.distance - b.distance);
+    for (const { node } of nearby.slice(0, 3)) connections.push(x, y, z, ...node);
   });
 
   return {
@@ -71,6 +70,7 @@ function Network({ heroRef, active, compact }) {
   const connectionMaterial = useRef(null);
   const time = useRef(0);
   const pointer = useRef({ x: 0, y: 0 });
+  const advance = useThree((state) => state.advance);
   const { width, dpr } = useThree((state) => state.viewport);
   const data = useMemo(() => createNetwork(compact ? 32 : 68), [compact]);
   const uniforms = useMemo(() => ({
@@ -81,14 +81,32 @@ function Network({ heroRef, active, compact }) {
   useEffect(() => {
     if (!active) return;
 
+    // The slow background drift does not need a full refresh-rate render loop.
+    const interval = 1000 / (compact ? 30 : 60);
+    let frame;
+    let next = 0;
+    function animate(now) {
+      if (now >= next - 0.5) {
+        advance(now / 1000, false);
+        if (now - next >= interval) next = now;
+        next += interval;
+      }
+      frame = requestAnimationFrame(animate);
+    }
+    frame = requestAnimationFrame(animate);
+    return () => cancelAnimationFrame(frame);
+  }, [active, advance, compact]);
+
+  useEffect(() => {
+    if (!active) return;
     const hero = heroRef.current;
     const move = (event) => {
       if (event.pointerType !== "mouse") return;
-      const bounds = hero.getBoundingClientRect();
-      pointer.current.x = (event.clientX - bounds.left) / bounds.width - 0.5;
-      pointer.current.y = (event.clientY - bounds.top) / bounds.height - 0.5;
+      pointer.current.clientX = event.clientX;
+      pointer.current.clientY = event.clientY;
     };
     const reset = () => {
+      pointer.current.clientX = null;
       pointer.current.x = 0;
       pointer.current.y = 0;
     };
@@ -108,7 +126,15 @@ function Network({ heroRef, active, compact }) {
     particleMaterial.current.uniforms.uTime.value = time.current;
     connectionMaterial.current.uniforms.uTime.value = time.current;
 
-    const { x, y } = pointer.current;
+    // Coalesce high-frequency pointer events into one layout read per frame.
+    const point = pointer.current;
+    if (point.clientX != null && heroRef.current) {
+      const bounds = heroRef.current.getBoundingClientRect();
+      point.x = (point.clientX - bounds.left) / bounds.width - 0.5;
+      point.y = (point.clientY - bounds.top) / bounds.height - 0.5;
+      point.clientX = null;
+    }
+    const { x, y } = point;
     const rotation = group.current.rotation;
     const smoothing = 1 - Math.exp(-4 * step);
     const yaw = x * 0.24 + Math.sin(time.current * 0.25) * 0.07;
@@ -173,9 +199,9 @@ export default function HeroNetwork({ heroRef, active, compact }) {
     root.configure({
       camera,
       gl: renderer,
-      dpr: compact ? 1 : [1, 1.5],
+      dpr: compact ? 1 : [1, 1.25],
       size,
-      frameloop: active ? "always" : "never",
+      frameloop: "never",
     }).then(() => {
       if (current) root.render(<Network heroRef={heroRef} active={active} compact={compact} />);
     }).catch(() => {

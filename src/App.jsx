@@ -1,7 +1,7 @@
 import "./App.css";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { useLayoutEffect } from "react";
 
-import Preloader from "./components/Preloader";
+import ChatWidget from "./components/ChatWidget";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import About from "./components/About";
@@ -14,22 +14,25 @@ import Footer from "./components/Footer";
 import ScrollToTop from "./components/ScrollToTop";
 import Experience from "./components/Experience";
 
-const Chatbot = lazy(() => import("./components/Chatbot"));
-
 function App() {
-  const [loading, setLoading] = useState(true);
+  useLayoutEffect(() => {
+    if (!window.IntersectionObserver || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 2000);
-
-    return () => clearTimeout(timer);
+    // Reveal each section once, then stop observing it.
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) {
+          entry.target.classList.replace("awaiting-reveal", "revealed");
+          observer.unobserve(entry.target);
+        }
+      }
+    }, { rootMargin: "0px 0px -120px" });
+    document.querySelectorAll("[data-aos]").forEach((section) => {
+      section.classList.add("awaiting-reveal");
+      observer.observe(section);
+    });
+    return () => observer.disconnect();
   }, []);
-
-  if (loading) {
-    return <Preloader />;
-  }
 
   return (
     <>
@@ -44,9 +47,7 @@ function App() {
       <Contact />
       <Footer />
       <ScrollToTop />
-      <Suspense fallback={null}>
-        <Chatbot />
-      </Suspense>
+      <ChatWidget />
     </>
   );
 }

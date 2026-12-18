@@ -4,10 +4,18 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" as="image" href="/src/assets/alan.png" fetchpriority="high" />
+    <link rel="stylesheet" href="/src/components/Preloader.css" />
     <title>Alan Thomas | Portfolio</title>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="preloader">
+        <div class="loader"></div>
+        <h1>Alan Thomas</h1>
+        <p>Loading Portfolio...</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

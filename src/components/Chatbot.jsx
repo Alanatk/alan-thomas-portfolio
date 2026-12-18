@@ -128,14 +128,11 @@ function ChatMessage({ entry }) {
   );
 }
 
-function Chatbot() {
-  const [open, setOpen] = useState(false);
+function Chatbot({ open, setOpen, widget, launcher }) {
   const [conversation, setConversation] = useState(loadConversation);
   const [draft, setDraft] = useState("");
   const [sending, setSending] = useState(false);
   const [notice, setNotice] = useState("");
-  const widget = useRef(null);
-  const launcher = useRef(null);
   const panel = useRef(null);
   const input = useRef(null);
   const scroller = useRef(null);
@@ -156,6 +153,7 @@ function Chatbot() {
   }, []);
 
   useEffect(() => {
+    if (!open) return;
     const viewport = window.visualViewport;
     if (!viewport) return;
     const element = widget.current;
@@ -177,11 +175,13 @@ function Chatbot() {
     viewport.addEventListener("scroll", updateViewport);
     window.addEventListener("resize", updateViewport);
     return () => {
+      element.style.removeProperty("--chat-viewport-bottom");
+      element.style.removeProperty("--chat-viewport-right");
       viewport.removeEventListener("resize", updateViewport);
       viewport.removeEventListener("scroll", updateViewport);
       window.removeEventListener("resize", updateViewport);
     };
-  }, []);
+  }, [open, widget]);
 
   useEffect(() => {
     if (!open) return;
@@ -199,7 +199,7 @@ function Chatbot() {
     window.addEventListener("keydown", onEscape);
 
     return () => window.removeEventListener("keydown", onEscape);
-  }, [open]);
+  }, [open, launcher, setOpen]);
 
   useEffect(() => {
     if (!open) return;
@@ -278,88 +278,71 @@ function Chatbot() {
   }
 
   return (
-    <div className="portfolio-chat" ref={widget}>
-      <div className="portfolio-chat__launcher-slot">
-        <button
-          className="portfolio-chat__launcher"
-          type="button"
-          aria-label="Ask My AI Assistant"
-          aria-expanded={open}
-          aria-controls="portfolio-chat-panel"
-          ref={launcher}
-          onClick={() => open ? closeChat() : setOpen(true)}
-        >
-          <FaRobot aria-hidden="true" />
-        </button>
-        <span className="portfolio-chat__tooltip" aria-hidden="true">Ask My AI Assistant</span>
+    <section
+      className="portfolio-chat__panel"
+      id="portfolio-chat-panel"
+      role="dialog"
+      aria-labelledby="portfolio-chat-title"
+      aria-describedby="portfolio-chat-privacy"
+      inert={!open}
+      data-open={open}
+      tabIndex={-1}
+      ref={panel}
+    >
+      <header className="portfolio-chat__header">
+        <div className="portfolio-chat__avatar"><FaRobot aria-hidden="true" /></div>
+        <div className="portfolio-chat__heading">
+          <h2 id="portfolio-chat-title">Alan's AI Assistant</h2>
+          <p>Portfolio Assistant</p>
+          <span className="portfolio-chat__ready">{sending ? "Thinking…" : "Ready to help"}</span>
+        </div>
+        <div className="portfolio-chat__actions">
+          <button type="button" aria-label="Clear conversation" title="Clear conversation" onClick={clearConversation}><FaTrashAlt aria-hidden="true" /></button>
+          <button type="button" aria-label="Minimize chat" title="Minimize chat" onClick={() => closeChat()}><FaMinus aria-hidden="true" /></button>
+          <button type="button" aria-label="Close chat" title="Close chat" onClick={() => closeChat(true)}><FaTimes aria-hidden="true" /></button>
+        </div>
+      </header>
+
+      <div className="portfolio-chat__conversation" ref={scroller} tabIndex={0} aria-label="Chat conversation">
+        {conversation[0]?.reply?.message === "welcome" && <ChatMessage entry={conversation[0]} />}
+        <div className="portfolio-chat__suggested" aria-label="Suggested questions" role="group">
+          {suggestedQuestions.map((question) => (
+            <button type="button" key={question} aria-disabled={sending} onClick={() => void sendQuestion(question)}>
+              {question}
+            </button>
+          ))}
+        </div>
+        <div className="portfolio-chat__log" role="log" aria-label="Messages">
+          {conversation.map((entry, index) => (
+            index === 0 && entry.reply?.message === "welcome" ? null :
+              <ChatMessage key={entry.id} entry={entry} />
+          ))}
+        </div>
+        {sending && <div className="portfolio-chat__typing" aria-hidden="true"><span /><span /><span /></div>}
       </div>
 
-      <section
-        className="portfolio-chat__panel"
-        id="portfolio-chat-panel"
-        role="dialog"
-        aria-labelledby="portfolio-chat-title"
-        aria-describedby="portfolio-chat-privacy"
-        inert={!open}
-        data-open={open}
-        tabIndex={-1}
-        ref={panel}
-      >
-        <header className="portfolio-chat__header">
-          <div className="portfolio-chat__avatar"><FaRobot aria-hidden="true" /></div>
-          <div className="portfolio-chat__heading">
-            <h2 id="portfolio-chat-title">Alan's AI Assistant</h2>
-            <p>Portfolio Assistant</p>
-            <span className="portfolio-chat__ready">{sending ? "Thinking…" : "Ready to help"}</span>
-          </div>
-          <div className="portfolio-chat__actions">
-            <button type="button" aria-label="Clear conversation" title="Clear conversation" onClick={clearConversation}><FaTrashAlt aria-hidden="true" /></button>
-            <button type="button" aria-label="Minimize chat" title="Minimize chat" onClick={() => closeChat()}><FaMinus aria-hidden="true" /></button>
-            <button type="button" aria-label="Close chat" title="Close chat" onClick={() => closeChat(true)}><FaTimes aria-hidden="true" /></button>
-          </div>
-        </header>
-
-        <div className="portfolio-chat__conversation" ref={scroller} tabIndex={0} aria-label="Chat conversation">
-          {conversation[0]?.reply?.message === "welcome" && <ChatMessage entry={conversation[0]} />}
-          <div className="portfolio-chat__suggested" aria-label="Suggested questions" role="group">
-            {suggestedQuestions.map((question) => (
-              <button type="button" key={question} aria-disabled={sending} onClick={() => void sendQuestion(question)}>
-                {question}
-              </button>
-            ))}
-          </div>
-          <div className="portfolio-chat__log" role="log" aria-label="Messages">
-            {conversation.map((entry, index) => (
-              index === 0 && entry.reply?.message === "welcome" ? null :
-                <ChatMessage key={entry.id} entry={entry} />
-            ))}
-          </div>
-          {sending && <div className="portfolio-chat__typing" aria-hidden="true"><span /><span /><span /></div>}
+      <div className="portfolio-chat__composer">
+        <div role="status" className={notice ? "portfolio-chat__notice" : "portfolio-chat__sr-only"}>
+          {sending ? "Assistant is typing." : notice}
         </div>
-
-        <div className="portfolio-chat__composer">
-          <div role="status" className={notice ? "portfolio-chat__notice" : "portfolio-chat__sr-only"}>
-            {sending ? "Assistant is typing." : notice}
-          </div>
-          <form onSubmit={(event) => { event.preventDefault(); void sendQuestion(draft); }}>
-            <textarea
-              ref={input}
-              rows={2}
-              value={draft}
-              maxLength={MAX_QUESTION}
-              aria-label="Message Alan's AI Assistant"
-              placeholder="Ask about Alan…"
-              onChange={(event) => setDraft(event.target.value)}
-              onKeyDown={onInputKeyDown}
-            />
-            <button className="portfolio-chat__send" type="submit" aria-label="Send message" disabled={!draft.trim() || sending}>
-              <FaPaperPlane aria-hidden="true" />
-            </button>
-          </form>
-          <p id="portfolio-chat-privacy">Some questions may be sent to Google Gemini. Please avoid sharing private information.</p>
-        </div>
-      </section>
-    </div>
+        <form onSubmit={(event) => { event.preventDefault(); void sendQuestion(draft); }}>
+          <textarea
+            ref={input}
+            rows={2}
+            value={draft}
+            maxLength={MAX_QUESTION}
+            aria-label="Message Alan's AI Assistant"
+            placeholder="Ask about Alan…"
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={onInputKeyDown}
+          />
+          <button className="portfolio-chat__send" type="submit" aria-label="Send message" disabled={!draft.trim() || sending}>
+            <FaPaperPlane aria-hidden="true" />
+          </button>
+        </form>
+        <p id="portfolio-chat-privacy">Some questions may be sent to Google Gemini. Please avoid sharing private information.</p>
+      </div>
+    </section>
   );
 }
 

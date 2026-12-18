@@ -1376,12 +1376,6 @@ font-size:15px;
     scroll-behavior: auto;
   }
 
-  [data-aos][data-aos] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
   .preloader .loader,
   .hero .hero-image img {
     animation: none;
@@ -1624,6 +1618,27 @@ font-size:15px;
   transform: translateY(-5px) scale(1.05);
 }
 
+@media (max-width: 768px) {
+  :root {
+    --floating-size: 48px;
+    --floating-right: calc(12px + env(safe-area-inset-right, 0px));
+    --floating-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .scroll-top {
+    right: var(--floating-right);
+    bottom: calc(var(--floating-bottom) + var(--floating-size) + 12px);
+    width: var(--floating-size);
+    height: var(--floating-size);
+  }
+
+  /* Keep the centered hero actions clear of the fixed controls on narrow screens. */
+  .hero .buttons .btn {
+    max-width: calc(100vw - 2 * (var(--floating-right) + var(--floating-size) + 8px));
+    padding-inline: 8px;
+  }
+}
+
 /* ==========================
    Experience Section
 ========================== */
@@ -1834,5 +1849,33 @@ font-size:15px;
 
   .experience-certificate-btn {
     max-width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-aos="fade-up"] { --entrance: translateY(100px); }
+  [data-aos="fade-right"] { --entrance: translateX(-100px); }
+  [data-aos="zoom-in"] { --entrance: scale(.6); }
+  [data-aos="zoom-in-up"] { --entrance: translateY(100px) scale(.6); }
+  [data-aos].awaiting-reveal { opacity: 0; }
+  [data-aos].revealed { animation: reveal-section 1s ease-in-out; }
+}
+
+@keyframes reveal-section {
+  from { opacity: 0; transform: var(--entrance); }
+}
+
+@keyframes typing-cursor {
+  50% { border-color: transparent; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .typing span {
+    border-right: .09em solid currentColor;
+    animation: typing-cursor 1.1s step-end infinite paused;
+  }
+
+  .hero[data-motion-active="true"] .typing span {
+    animation-play-state: running;
   }
 }

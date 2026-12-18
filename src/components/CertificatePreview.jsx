@@ -13,6 +13,7 @@ function MobilePdf({ file, title, fallback }) {
     const container = pages.current;
     let cancelled = false;
     let loadingTask;
+    let renderTask;
 
     async function renderPages() {
       const { getDocument } = await import("./certificatePdf");
@@ -20,6 +21,7 @@ function MobilePdf({ file, title, fallback }) {
 
       loadingTask = getDocument(file);
       const pdf = await loadingTask.promise;
+      if (cancelled) return;
       for (let number = 1; number <= pdf.numPages; number++) {
         const page = await pdf.getPage(number);
         if (cancelled) return;
@@ -32,10 +34,13 @@ function MobilePdf({ file, title, fallback }) {
         canvas.height = Math.round(viewport.height);
         canvas.setAttribute("role", "img");
         canvas.setAttribute("aria-label", `${title}, page ${number} of ${pdf.numPages}`);
-        await page.render({ canvas, viewport }).promise;
+        renderTask = page.render({ canvas, viewport });
+        await renderTask.promise;
+        renderTask = null;
+        page.cleanup();
         if (cancelled) return;
         container.append(canvas);
-        setStatus("ready");
+        if (number === 1) setStatus("ready");
       }
     }
 
@@ -44,7 +49,13 @@ function MobilePdf({ file, title, fallback }) {
     });
     return () => {
       cancelled = true;
-      loadingTask?.destroy();
+      renderTask?.cancel();
+      void loadingTask?.destroy().catch(() => {
+        // Closing during worker startup can interrupt teardown.
+      });
+      for (const canvas of container.children) {
+        canvas.width = canvas.height = 0;
+      }
       container.replaceChildren();
     };
   }, [file, title]);
